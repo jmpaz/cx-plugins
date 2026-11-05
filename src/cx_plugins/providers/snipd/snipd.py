@@ -407,6 +407,7 @@ class SnipdReference:
 
     def _extract_audio(self) -> Path:
         from .cache import get_cached_media_bytes, store_media_bytes
+        from ..shared.cache import media_cache_writes_enabled
         from contextualize.runtime import get_refresh_audio
 
         clip = self.clip
@@ -457,7 +458,7 @@ class SnipdReference:
                 )
             if not output_path.exists():
                 raise RuntimeError("ffmpeg Snipd clip extraction produced no audio file")
-            if self.use_cache:
+            if self.use_cache and media_cache_writes_enabled():
                 try:
                     store_media_bytes(media_identity, output_path.read_bytes())
                 except OSError:

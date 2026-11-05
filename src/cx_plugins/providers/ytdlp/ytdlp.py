@@ -1563,6 +1563,7 @@ class YtDlpReference:
             get_cached_media_bytes,
             store_media_bytes,
         )
+        from ..shared.cache import media_cache_writes_enabled
         from ..shared.concurrency import download_lane
         from ..shared.progress import record_progress
         from contextualize.runtime import get_refresh_audio
@@ -1634,7 +1635,7 @@ class YtDlpReference:
                 detail="audio",
                 size_bytes=audio_files[0].stat().st_size,
             )
-            if self.use_cache:
+            if self.use_cache and media_cache_writes_enabled():
                 try:
                     store_media_bytes(cache_identity, audio_files[0].read_bytes())
                     _log(f"stored extracted audio cache for {identity.display_name}")
@@ -1647,6 +1648,7 @@ class YtDlpReference:
             get_cached_media_bytes,
             store_media_bytes,
         )
+        from ..shared.cache import media_cache_writes_enabled
         from ..shared.concurrency import download_lane
         from ..shared.progress import record_progress
         from contextualize.runtime import get_refresh_videos
@@ -1709,7 +1711,7 @@ class YtDlpReference:
                 detail="video",
                 size_bytes=video_files[0].stat().st_size,
             )
-            if self.use_cache:
+            if self.use_cache and media_cache_writes_enabled():
                 try:
                     store_media_bytes(cache_identity, video_files[0].read_bytes())
                     _log(f"stored extracted video cache for {identity.display_name}")

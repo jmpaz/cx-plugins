@@ -248,6 +248,7 @@ def test_extract_audio_uses_cached_media_bytes(monkeypatch) -> None:
 
 
 def test_extract_audio_cuts_snipd_range_with_ffmpeg(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("CONTEXTUALIZE_MEDIA_CACHE_WRITE", "1")
     ref = _render_ref()
     ref.use_cache = True
     ref._clip = snipd.SnipdClip(

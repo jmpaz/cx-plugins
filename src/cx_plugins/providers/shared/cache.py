@@ -241,8 +241,12 @@ def get_cached_media_bytes(root: Path, identity: str) -> bytes | None:
         return None
 
 
+def media_cache_writes_enabled() -> bool:
+    return os.environ.get("CONTEXTUALIZE_MEDIA_CACHE_WRITE") == "1"
+
+
 def store_media_bytes(root: Path, identity: str, content: bytes) -> None:
-    if not content:
+    if not content or not media_cache_writes_enabled():
         return
     try:
         root.mkdir(parents=True, exist_ok=True)
