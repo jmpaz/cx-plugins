@@ -2182,3 +2182,17 @@ def test_default_nested_channel_recursion_is_same_owner() -> None:
     assert arena._should_recurse(same_owner, {"self"}, 10) is True
     assert arena._should_recurse(other_owner, {"self"}, 10) is False
     assert arena._should_recurse(other_owner, None, 10) is True
+
+
+def test_listed_block_cache_is_bounded(monkeypatch) -> None:
+    arena_plugin._LISTED_BLOCK_CACHE.clear()
+    monkeypatch.setattr(arena_plugin, "_LISTED_BLOCK_CACHE_MAX", 4)
+    for block_id in range(1, 6):
+        arena_plugin._remember_listed_block(
+            f"https://www.are.na/block/{block_id}",
+            {"id": block_id, "type": "Text", "title": f"Block {block_id}"},
+        )
+    assert len(arena_plugin._LISTED_BLOCK_CACHE) == 4
+    assert "https://www.are.na/block/1" not in arena_plugin._LISTED_BLOCK_CACHE
+    assert "https://www.are.na/block/5" in arena_plugin._LISTED_BLOCK_CACHE
+    arena_plugin._LISTED_BLOCK_CACHE.clear()

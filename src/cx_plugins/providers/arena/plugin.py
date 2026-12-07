@@ -19,6 +19,7 @@ _ARENA_SORT_CHOICES = (
     "position-desc",
 )
 _LISTED_BLOCK_CACHE: dict[str, dict[str, Any]] = {}
+_LISTED_BLOCK_CACHE_MAX = 2048
 _RESOLUTION_MODE_ALIASES = {
     "digest": "digest",
     "richtoplevel": "richTopLevel",
@@ -753,17 +754,26 @@ def _canonical_block_target(block_id: Any) -> str | None:
     return None
 
 
+def _listed_block_cache_put(key: str, snapshot: dict[str, Any]) -> None:
+    if key in _LISTED_BLOCK_CACHE:
+        del _LISTED_BLOCK_CACHE[key]
+    elif len(_LISTED_BLOCK_CACHE) >= _LISTED_BLOCK_CACHE_MAX:
+        del _LISTED_BLOCK_CACHE[next(iter(_LISTED_BLOCK_CACHE))]
+    _LISTED_BLOCK_CACHE[key] = snapshot
+
+
 def _remember_listed_block(target: str, block: dict[str, Any]) -> None:
     snapshot = dict(block)
-    _LISTED_BLOCK_CACHE[target] = snapshot
+    _listed_block_cache_put(target, snapshot)
     canonical = _canonical_block_target(block.get("id"))
     if canonical is not None:
-        _LISTED_BLOCK_CACHE[canonical] = snapshot
+        _listed_block_cache_put(canonical, snapshot)
 
 
 def _cached_block_for_target(target: str) -> dict[str, Any] | None:
     cached = _LISTED_BLOCK_CACHE.get(target)
     if cached is not None:
+        _listed_block_cache_put(target, cached)
         return dict(cached)
     from .arena import extract_block_id
 
@@ -771,7 +781,10 @@ def _cached_block_for_target(target: str) -> dict[str, Any] | None:
     if canonical is None:
         return None
     cached = _LISTED_BLOCK_CACHE.get(canonical)
-    return dict(cached) if cached is not None else None
+    if cached is None:
+        return None
+    _listed_block_cache_put(canonical, cached)
+    return dict(cached)
 
 
 def _cached_block_for_attachment_target(
